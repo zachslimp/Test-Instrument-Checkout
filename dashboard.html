@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LCHS Band — Director Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --navy: #0D1B2A; --gold: #C9A84C; --gold-lt: #F0D98A;
+      --cream: #F7F3EC; --slate: #4A5568; --mist: #EDF2F7;
+      --green: #2D6A4F; --red: #9B2335; --radius: 10px;
+    }
+    body { font-family: 'Inter', sans-serif; background: var(--cream); color: var(--navy); min-height: 100vh; display: flex; flex-direction: column; }
+    header { background: var(--navy); padding: 18px 24px; display: flex; align-items: center; gap: 14px; }
+    .logo-mark { width: 44px; height: 44px; background: var(--gold); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .logo-mark svg { width: 24px; height: 24px; }
+    .header-text h1 { font-family: 'Barlow Condensed', sans-serif; font-size: 1.35rem; font-weight: 700; color: #fff; letter-spacing: 0.03em; line-height: 1.1; }
+    .header-text p { font-size: 0.75rem; color: var(--gold-lt); letter-spacing: 0.06em; text-transform: uppercase; margin-top: 2px; }
+    nav { background: #162336; display: flex; border-bottom: 2px solid var(--gold); }
+    nav a { color: #aab4c2; text-decoration: none; padding: 10px 20px; font-size: 0.8rem; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; transition: color 0.15s, background 0.15s; }
+    nav a:hover, nav a.active { color: var(--gold); background: rgba(201,168,76,0.08); }
+    nav a.active { border-bottom: 2px solid var(--gold); margin-bottom: -2px; }
+
+    /* Lock screen */
+    .lock-screen { flex: 1; display: flex; align-items: center; justify-content: center; padding: 24px; }
+    .lock-card { background: #fff; border-radius: var(--radius); box-shadow: 0 4px 24px rgba(0,0,0,0.1); padding: 36px 28px; width: 100%; max-width: 360px; text-align: center; }
+    .lock-icon { font-size: 2.5rem; margin-bottom: 12px; }
+    .lock-card h2 { font-family: 'Barlow Condensed', sans-serif; font-size: 1.4rem; font-weight: 700; margin-bottom: 6px; }
+    .lock-card p { font-size: 0.82rem; color: var(--slate); margin-bottom: 20px; }
+    .lock-card input { width: 100%; padding: 11px 14px; border: 1.5px solid #d1d9e0; border-radius: 7px; font-size: 1rem; font-family: 'Inter', sans-serif; text-align: center; letter-spacing: 0.15em; margin-bottom: 12px; }
+    .lock-card input:focus { outline: none; border-color: var(--navy); box-shadow: 0 0 0 3px rgba(13,27,42,0.08); }
+    .lock-error { color: var(--red); font-size: 0.8rem; margin-bottom: 10px; min-height: 18px; }
+
+    /* Dashboard */
+    #dashboard { display: none; flex: 1; flex-direction: column; }
+    main { padding: 24px 16px 48px; max-width: 900px; margin: 0 auto; width: 100%; }
+    .page-title { font-family: 'Barlow Condensed', sans-serif; font-size: 1.7rem; font-weight: 700; margin-bottom: 4px; }
+    .page-subtitle { font-size: 0.85rem; color: var(--slate); margin-bottom: 24px; }
+
+    /* Stats row */
+    .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+    @media(max-width: 600px) { .stats-row { grid-template-columns: 1fr 1fr; } }
+    .stat-card { background: #fff; border-radius: var(--radius); padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); text-align: center; }
+    .stat-num { font-family: 'Barlow Condensed', sans-serif; font-size: 2rem; font-weight: 700; line-height: 1; }
+    .stat-label { font-size: 0.72rem; color: var(--slate); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 4px; }
+    .stat-card.avail .stat-num { color: var(--green); }
+    .stat-card.rented .stat-num { color: var(--gold); }
+    .stat-card.repair .stat-num { color: #b45309; }
+    .stat-card.missing .stat-num { color: var(--red); }
+
+    /* Filters */
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; align-items: center; }
+    .filter-btn { padding: 6px 14px; border-radius: 20px; font-size: 0.78rem; font-weight: 600; border: 1.5px solid #d1d9e0; background: #fff; cursor: pointer; color: var(--slate); transition: all 0.15s; font-family: 'Inter', sans-serif; }
+    .filter-btn:hover, .filter-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .search-box { padding: 7px 12px; border: 1.5px solid #d1d9e0; border-radius: 7px; font-size: 0.85rem; font-family: 'Inter', sans-serif; flex: 1; min-width: 160px; }
+    .search-box:focus { outline: none; border-color: var(--navy); }
+
+    /* Table */
+    .table-wrap { background: #fff; border-radius: var(--radius); box-shadow: 0 1px 4px rgba(0,0,0,0.06); overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    thead th { background: var(--navy); color: #fff; padding: 10px 14px; text-align: left; font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 600; white-space: nowrap; }
+    tbody tr { border-bottom: 1px solid #f0f0f0; transition: background 0.1s; }
+    tbody tr:hover { background: var(--mist); }
+    tbody td { padding: 10px 14px; vertical-align: middle; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 20px; font-size: 0.7rem; font-weight: 600; white-space: nowrap; }
+    .badge-available { background: #D1FAE5; color: #065F46; }
+    .badge-rented { background: #FEF3C7; color: #92400E; }
+    .badge-repair { background: #FFEDD5; color: #9A3412; }
+    .badge-missing { background: #FEE2E2; color: #991B1B; }
+    .empty-row td { text-align: center; padding: 32px; color: var(--slate); font-style: italic; }
+
+    .btn-sm { padding: 5px 12px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; border: none; cursor: pointer; font-family: 'Inter', sans-serif; }
+    .btn-navy { background: var(--navy); color: #fff; }
+    .btn-outline { background: transparent; border: 1.5px solid #d1d9e0; color: var(--slate); }
+
+    footer { text-align: center; padding: 16px; font-size: 0.72rem; color: #9aa5b1; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo-mark">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#0D1B2A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+    </svg>
+  </div>
+  <div class="header-text">
+    <h1>LCHS Band</h1>
+    <p>Director Dashboard</p>
+  </div>
+</header>
+
+<nav>
+  <a href="index.html">Check Out</a>
+  <a href="return.html">Return</a>
+  <a href="dashboard.html" class="active">Director</a>
+</nav>
+
+<!-- Lock screen -->
+<div class="lock-screen" id="lock-screen">
+  <div class="lock-card">
+    <div class="lock-icon">🔒</div>
+    <h2>Director Access</h2>
+    <p>Enter your password to view the inventory dashboard.</p>
+    <input type="password" id="password-input" placeholder="Password" onkeydown="if(event.key==='Enter') checkPassword()" />
+    <div class="lock-error" id="lock-error"></div>
+    <button class="btn btn-navy btn-sm" style="width:100%;padding:11px" onclick="checkPassword()">Unlock Dashboard</button>
+    <p style="font-size:0.72rem;color:#9aa5b1;margin-top:14px">Default password: <strong>band2024</strong><br>Change this in dashboard.html</p>
+  </div>
+</div>
+
+<!-- Dashboard (hidden until unlocked) -->
+<div id="dashboard">
+  <main>
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px; margin-bottom:4px">
+      <p class="page-title">Inventory Dashboard</p>
+      <button class="btn-sm btn-outline" onclick="logout()">Lock</button>
+    </div>
+    <p class="page-subtitle" id="last-updated">Loading inventory…</p>
+
+    <div class="stats-row">
+      <div class="stat-card avail"><div class="stat-num" id="count-available">—</div><div class="stat-label">Available</div></div>
+      <div class="stat-card rented"><div class="stat-num" id="count-rented">—</div><div class="stat-label">Rented Out</div></div>
+      <div class="stat-card repair"><div class="stat-num" id="count-repair">—</div><div class="stat-label">In Repair</div></div>
+      <div class="stat-card missing"><div class="stat-num" id="count-missing">—</div><div class="stat-label">Missing</div></div>
+    </div>
+
+    <div class="filters">
+      <button class="filter-btn active" onclick="setFilter('All', this)">All</button>
+      <button class="filter-btn" onclick="setFilter('Available', this)">Available</button>
+      <button class="filter-btn" onclick="setFilter('Rented', this)">Rented</button>
+      <button class="filter-btn" onclick="setFilter('In Repair', this)">In Repair</button>
+      <button class="filter-btn" onclick="setFilter('Missing', this)">Missing</button>
+      <input class="search-box" type="text" id="search-box" placeholder="Search by student, instrument…" oninput="renderTable()" />
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Instrument</th>
+            <th>Case #</th>
+            <th>Brand</th>
+            <th>Serial #</th>
+            <th>Status</th>
+            <th>Checked Out To</th>
+            <th>Parent Email</th>
+            <th>Grade</th>
+            <th>Semester</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<footer>LCHS Band Program · Director View</footer>
+
+<script>
+  // ── Change this password ──
+  const DIRECTOR_PASSWORD = "band2024";
+  const SHEET_CSV_URL = "YOUR_GOOGLE_SHEET_CSV_URL_HERE";
+  // ─────────────────────────
+
+  // Demo inventory data
+  const inventory = [
+    {instrument:"Trumpet",case:"1",brand:"Eastman",serial:"13779965",status:"Available",checkedOutTo:"",parentEmail:"",grade:"",semester:"",notes:"good"},
+    {instrument:"Trumpet",case:"2",brand:"Bach Strat",serial:"87720",status:"Rented",checkedOutTo:"Marcus Johnson",parentEmail:"mjohnson@email.com",grade:"10th Grade",semester:"Fall 2025",notes:"good"},
+    {instrument:"Trumpet",case:"3a",brand:"King",serial:"5732230",status:"Available",checkedOutTo:"",parentEmail:"",grade:"",semester:"",notes:"good"},
+    {instrument:"Trumpet",case:"5",brand:"Conn",serial:"GL721897",status:"Rented",checkedOutTo:"Aaliyah Davis",parentEmail:"davis.parent@gmail.com",grade:"9th Grade",semester:"Fall 2025",notes:"good"},
+    {instrument:"Trumpet",case:"8",brand:"Holton",serial:"91",status:"Available",checkedOutTo:"",parentEmail:"",grade:"",semester:"",notes:"missing valve cap"},
+    {instrument:"Trombone",case:"1",brand:"Yamaha",serial:"390764",status:"Available",checkedOutTo:"",parentEmail:"",grade:"",semester:"",notes:"good"},
+    {instrument:"Trombone",case:"2",brand:"",serial:"",status:"Rented",checkedOutTo:"Kobe Williams",parentEmail:"kwilliams@email.com",grade:"11th Grade",semester:"Fall 2025",notes:"good"},
+    {instrument:"Trombone",case:"5",brand:"Holton",serial:"523054",status:"Rented",checkedOutTo:"Sofia Martinez",parentEmail:"smartinez@email.com",grade:"9th Grade",semester:"Fall 2025",notes:"good"},
+    {instrument:"French Horn",case:"1",brand:"Eastman",serial:"EFH683",status:"Rented",checkedOutTo:"L. Thompson",parentEmail:"lthompson@email.com",grade:"12th Grade",semester:"Fall 2025",notes:"good"},
+    {instrument:"French Horn",case:"4",brand:"Reynolds",serial:"308997",status:"In Repair",checkedOutTo:"",parentEmail:"",grade:"",semester:"",notes:"had holes - taped"},
+    {instrument:"Sousaphone",case:"4",brand:"King",serial:"IN THE SHOP",status:"In Repair",checkedOutTo:"",parentEmail:"",grade:"",semester:"",notes:"in repair"},
+    {instrument:"Marching Baritone",case:"5",brand:"King",serial:"846334",status:"Missing",checkedOutTo:"",parentEmail:"",grade:"",semester:"",notes:"MIA"},
+    {instrument:"Concert Euphonium",case:"1",brand:"Yamaha",serial:"302510",status:"Rented",checkedOutTo:"Kobe W.",parentEmail:"kwilliams@email.com",grade:"11th Grade",semester:"Fall 2025",notes:"good"},
+    {instrument:"Tuba",case:"1",brand:"Yamaha",serial:"",status:"Available",checkedOutTo:"",parentEmail:"",grade:"",semester:"",notes:""},
+    {instrument:"Tuba",case:"2",brand:"Meinl-Weston",serial:"248718",status:"Available",checkedOutTo:"",parentEmail:"",grade:"",semester:"",notes:""},
+  ];
+
+  let activeFilter = "All";
+
+  function checkPassword() {
+    const val = document.getElementById("password-input").value;
+    const err = document.getElementById("lock-error");
+    if (val === DIRECTOR_PASSWORD) {
+      document.getElementById("lock-screen").style.display = "none";
+      document.getElementById("dashboard").style.display = "flex";
+      loadDashboard();
+    } else {
+      err.textContent = "Incorrect password. Try again.";
+      document.getElementById("password-input").value = "";
+    }
+  }
+
+  function logout() {
+    document.getElementById("lock-screen").style.display = "flex";
+    document.getElementById("dashboard").style.display = "none";
+    document.getElementById("password-input").value = "";
+    document.getElementById("lock-error").textContent = "";
+  }
+
+  function loadDashboard() {
+    const counts = { Available:0, Rented:0, "In Repair":0, Missing:0 };
+    inventory.forEach(i => { if (counts[i.status] !== undefined) counts[i.status]++; });
+    document.getElementById("count-available").textContent = counts.Available;
+    document.getElementById("count-rented").textContent = counts.Rented;
+    document.getElementById("count-repair").textContent = counts["In Repair"];
+    document.getElementById("count-missing").textContent = counts.Missing;
+    document.getElementById("last-updated").textContent = `${inventory.length} instruments total · Last updated: ${new Date().toLocaleDateString('en-US', {month:'short',day:'numeric',year:'numeric'})}`;
+    renderTable();
+  }
+
+  function setFilter(f, btn) {
+    activeFilter = f;
+    document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderTable();
+  }
+
+  function renderTable() {
+    const query = document.getElementById("search-box").value.toLowerCase();
+    const tbody = document.getElementById("table-body");
+    let rows = inventory.filter(i => {
+      const matchFilter = activeFilter === "All" || i.status === activeFilter;
+      const matchSearch = !query ||
+        i.instrument.toLowerCase().includes(query) ||
+        i.checkedOutTo.toLowerCase().includes(query) ||
+        i.brand.toLowerCase().includes(query) ||
+        i.serial.toLowerCase().includes(query) ||
+        i.notes.toLowerCase().includes(query);
+      return matchFilter && matchSearch;
+    });
+
+    if (rows.length === 0) {
+      tbody.innerHTML = '<tr class="empty-row"><td colspan="10">No instruments match this filter.</td></tr>';
+      return;
+    }
+
+    const badgeClass = { Available:"badge-available", Rented:"badge-rented", "In Repair":"badge-repair", Missing:"badge-missing" };
+
+    tbody.innerHTML = rows.map(i => `
+      <tr>
+        <td><strong>${i.instrument}</strong></td>
+        <td>${i.case}</td>
+        <td>${i.brand || "—"}</td>
+        <td style="font-size:0.75rem;color:var(--slate)">${i.serial || "—"}</td>
+        <td><span class="badge ${badgeClass[i.status] || ''}">${i.status}</span></td>
+        <td>${i.checkedOutTo || "—"}</td>
+        <td style="font-size:0.75rem">${i.parentEmail || "—"}</td>
+        <td>${i.grade || "—"}</td>
+        <td>${i.semester || "—"}</td>
+        <td style="font-size:0.75rem;color:var(--slate)">${i.notes || "—"}</td>
+      </tr>
+    `).join("");
+  }
+</script>
+</body>
+</html>

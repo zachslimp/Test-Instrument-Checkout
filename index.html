@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LCHS Band — Instrument Checkout</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:    #0D1B2A;
+      --gold:    #C9A84C;
+      --gold-lt: #F0D98A;
+      --cream:   #F7F3EC;
+      --slate:   #4A5568;
+      --mist:    #EDF2F7;
+      --green:   #2D6A4F;
+      --red:     #9B2335;
+      --radius:  10px;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--cream);
+      color: var(--navy);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--navy);
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .logo-mark {
+      width: 44px; height: 44px;
+      background: var(--gold);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .logo-mark svg { width: 24px; height: 24px; }
+    .header-text h1 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: 0.03em;
+      line-height: 1.1;
+    }
+    .header-text p {
+      font-size: 0.75rem;
+      color: var(--gold-lt);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    nav {
+      background: #162336;
+      display: flex;
+      border-bottom: 2px solid var(--gold);
+    }
+    nav a {
+      color: #aab4c2;
+      text-decoration: none;
+      padding: 10px 20px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      transition: color 0.15s, background 0.15s;
+    }
+    nav a:hover, nav a.active {
+      color: var(--gold);
+      background: rgba(201,168,76,0.08);
+    }
+    nav a.active { border-bottom: 2px solid var(--gold); margin-bottom: -2px; }
+
+    /* ── Main ── */
+    main {
+      flex: 1;
+      padding: 28px 16px 48px;
+      max-width: 560px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .page-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.7rem;
+      font-weight: 700;
+      color: var(--navy);
+      letter-spacing: 0.02em;
+      margin-bottom: 4px;
+    }
+    .page-subtitle {
+      font-size: 0.85rem;
+      color: var(--slate);
+      margin-bottom: 24px;
+    }
+
+    /* ── Progress bar ── */
+    .progress-wrap {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 28px;
+      align-items: center;
+    }
+    .step-dot {
+      flex: 1;
+      height: 4px;
+      border-radius: 2px;
+      background: #d1d9e0;
+      transition: background 0.3s;
+    }
+    .step-dot.done { background: var(--gold); }
+    .step-dot.active { background: var(--navy); }
+
+    /* ── Card ── */
+    .card {
+      background: #fff;
+      border-radius: var(--radius);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.07), 0 4px 16px rgba(0,0,0,0.05);
+      padding: 24px;
+      margin-bottom: 16px;
+    }
+
+    .step { display: none; }
+    .step.active { display: block; }
+
+    .step-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+    .step-heading {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+      color: var(--navy);
+    }
+
+    /* ── Form elements ── */
+    .field { margin-bottom: 16px; }
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--slate);
+      margin-bottom: 5px;
+      letter-spacing: 0.03em;
+    }
+    label .req { color: var(--gold); margin-left: 2px; }
+
+    select, input[type="text"], input[type="email"] {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid #d1d9e0;
+      border-radius: 7px;
+      font-size: 0.95rem;
+      font-family: 'Inter', sans-serif;
+      color: var(--navy);
+      background: #fff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+    select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%234A5568' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
+    select:focus, input:focus {
+      outline: none;
+      border-color: var(--navy);
+      box-shadow: 0 0 0 3px rgba(13,27,42,0.08);
+    }
+    select:disabled { background-color: var(--mist); color: #9aa5b1; }
+
+    .instrument-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .inst-btn {
+      border: 2px solid #d1d9e0;
+      border-radius: 8px;
+      padding: 12px 10px;
+      background: #fff;
+      cursor: pointer;
+      text-align: center;
+      transition: border-color 0.15s, background 0.15s;
+      font-family: 'Inter', sans-serif;
+    }
+    .inst-btn:hover { border-color: var(--navy); }
+    .inst-btn.selected { border-color: var(--navy); background: var(--mist); }
+    .inst-btn .inst-icon { font-size: 1.5rem; display: block; margin-bottom: 4px; }
+    .inst-btn .inst-name { font-size: 0.78rem; font-weight: 600; color: var(--navy); }
+    .inst-btn .inst-count { font-size: 0.7rem; color: var(--slate); margin-top: 1px; }
+
+    /* ── Instrument confirm card ── */
+    .instrument-confirm {
+      background: var(--mist);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .instrument-confirm .ic-icon { font-size: 2rem; }
+    .instrument-confirm .ic-name { font-weight: 700; font-size: 1rem; color: var(--navy); }
+    .instrument-confirm .ic-detail { font-size: 0.78rem; color: var(--slate); margin-top: 2px; }
+
+    /* ── Buttons ── */
+    .btn {
+      width: 100%;
+      padding: 13px 20px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+      border: none;
+      letter-spacing: 0.02em;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--navy); color: #fff; }
+    .btn-primary:hover { opacity: 0.88; }
+    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-ghost {
+      background: transparent;
+      color: var(--slate);
+      border: 1.5px solid #d1d9e0;
+      margin-bottom: 10px;
+    }
+    .btn-ghost:hover { background: var(--mist); }
+    .btn-gold { background: var(--gold); color: var(--navy); }
+    .btn-gold:hover { opacity: 0.88; }
+
+    /* ── Notice ── */
+    .notice {
+      background: #FFF8E7;
+      border-left: 3px solid var(--gold);
+      border-radius: 0 6px 6px 0;
+      padding: 10px 14px;
+      font-size: 0.8rem;
+      color: #5a4a1e;
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+
+    /* ── Success ── */
+    .success-wrap { text-align: center; padding: 12px 0; }
+    .success-icon {
+      width: 64px; height: 64px;
+      background: #D1FAE5;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 16px;
+      font-size: 2rem;
+    }
+    .success-wrap h2 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .success-wrap p { font-size: 0.85rem; color: var(--slate); line-height: 1.6; }
+    .success-detail {
+      background: var(--mist);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin: 18px 0;
+      text-align: left;
+    }
+    .success-detail .row { display: flex; justify-content: space-between; padding: 4px 0; font-size: 0.82rem; }
+    .success-detail .row span:first-child { color: var(--slate); }
+    .success-detail .row span:last-child { font-weight: 600; }
+
+    /* ── Loading spinner ── */
+    .spinner {
+      display: inline-block;
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    footer {
+      text-align: center;
+      padding: 16px;
+      font-size: 0.72rem;
+      color: #9aa5b1;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo-mark">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#0D1B2A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+    </svg>
+  </div>
+  <div class="header-text">
+    <h1>LCHS Band</h1>
+    <p>Instrument Checkout</p>
+  </div>
+</header>
+
+<nav>
+  <a href="index.html" class="active">Check Out</a>
+  <a href="return.html">Return</a>
+  <a href="dashboard.html">Director</a>
+</nav>
+
+<main>
+  <p class="page-title">Rent an Instrument</p>
+  <p class="page-subtitle">Takes about 2 minutes. A confirmation will be sent to your parent.</p>
+
+  <div class="progress-wrap">
+    <div class="step-dot active" id="dot-1"></div>
+    <div class="step-dot" id="dot-2"></div>
+    <div class="step-dot" id="dot-3"></div>
+    <div class="step-dot" id="dot-4"></div>
+  </div>
+
+  <!-- STEP 1: Choose instrument type -->
+  <div class="card step active" id="step-1">
+    <div class="step-label">Step 1 of 4</div>
+    <div class="step-heading">What are you checking out?</div>
+    <div class="instrument-grid" id="instrument-grid"></div>
+  </div>
+
+  <!-- STEP 2: Choose case number -->
+  <div class="card step" id="step-2">
+    <div class="step-label">Step 2 of 4</div>
+    <div class="step-heading">Which case is yours?</div>
+    <p style="font-size:0.82rem; color:var(--slate); margin-bottom:14px;">Look at the tag on the case and select the matching number.</p>
+    <div class="field">
+      <label>Case Number <span class="req">*</span></label>
+      <select id="case-select">
+        <option value="">— Select a case number —</option>
+      </select>
+    </div>
+    <div id="instrument-detail" style="display:none;" class="instrument-confirm">
+      <span class="ic-icon" id="ic-icon"></span>
+      <div>
+        <div class="ic-name" id="ic-name"></div>
+        <div class="ic-detail" id="ic-detail"></div>
+      </div>
+    </div>
+    <button class="btn btn-ghost" onclick="goStep(1)">← Back</button>
+    <button class="btn btn-primary" id="btn-step2" disabled onclick="goStep(3)">Continue →</button>
+  </div>
+
+  <!-- STEP 3: Student info -->
+  <div class="card step" id="step-3">
+    <div class="step-label">Step 3 of 4</div>
+    <div class="step-heading">Your information</div>
+    <div class="field">
+      <label>First Name <span class="req">*</span></label>
+      <input type="text" id="first-name" placeholder="First name" />
+    </div>
+    <div class="field">
+      <label>Last Name <span class="req">*</span></label>
+      <input type="text" id="last-name" placeholder="Last name" />
+    </div>
+    <div class="field">
+      <label>Student Email <span class="req">*</span></label>
+      <input type="email" id="student-email" placeholder="you@lchs.edu" />
+    </div>
+    <div class="field">
+      <label>Parent / Guardian Email <span class="req">*</span></label>
+      <input type="email" id="parent-email" placeholder="parent@email.com" />
+    </div>
+    <div class="field">
+      <label>Grade Level <span class="req">*</span></label>
+      <select id="grade">
+        <option value="">— Select grade —</option>
+        <option>9th Grade</option>
+        <option>10th Grade</option>
+        <option>11th Grade</option>
+        <option>12th Grade</option>
+      </select>
+    </div>
+    <button class="btn btn-ghost" onclick="goStep(2)">← Back</button>
+    <button class="btn btn-primary" id="btn-step3" onclick="goStep(4)">Continue →</button>
+  </div>
+
+  <!-- STEP 4: Review & Submit -->
+  <div class="card step" id="step-4">
+    <div class="step-label">Step 4 of 4</div>
+    <div class="step-heading">Review & confirm</div>
+
+    <div class="instrument-confirm" id="review-instrument">
+      <span class="ic-icon" id="review-icon"></span>
+      <div>
+        <div class="ic-name" id="review-inst-name"></div>
+        <div class="ic-detail" id="review-inst-detail"></div>
+      </div>
+    </div>
+
+    <div class="success-detail" id="review-student"></div>
+
+    <div class="notice">
+      By submitting, you confirm you have received this instrument in the condition listed and agree to return it at the end of the semester in the same condition. A rental fee may apply — your director will follow up.
+    </div>
+
+    <button class="btn btn-ghost" onclick="goStep(3)">← Back</button>
+    <button class="btn btn-gold" id="btn-submit" onclick="submitForm()">Submit Checkout ✓</button>
+  </div>
+
+  <!-- SUCCESS -->
+  <div class="card step" id="step-success">
+    <div class="success-wrap">
+      <div class="success-icon">✓</div>
+      <h2>You're all set!</h2>
+      <p>A confirmation email has been sent to your parent. Your director has been notified.</p>
+      <div class="success-detail" id="success-detail"></div>
+      <button class="btn btn-primary" style="margin-top:8px" onclick="resetForm()">Check out another instrument</button>
+    </div>
+  </div>
+</main>
+
+<footer>LCHS Band Program · Instrument Rental System</footer>
+
+<script>
+  // ─────────────────────────────────────────────────────────────
+  // CONFIGURATION — update these two values after setup
+  // ─────────────────────────────────────────────────────────────
+  const APPS_SCRIPT_URL = "YOUR_APPS_SCRIPT_URL_HERE";
+  const SHEET_CSV_URL   = "YOUR_GOOGLE_SHEET_CSV_URL_HERE";
+  // ─────────────────────────────────────────────────────────────
+
+  const INSTRUMENT_ICONS = {
+    "Cornet": "🎺", "Trumpet": "🎺", "Mellophone (F)": "🎺", "Mellophone (Bb)": "🎺",
+    "French Horn": "🎷", "Trombone": "🎵", "Bass Trombone": "🎵",
+    "Marching Baritone": "🎵", "Concert Euphonium": "🎵",
+    "Sousaphone": "🎶", "Tuba": "🎶", "Bell-Front Tuba": "🎶"
+  };
+
+  let inventory = [];
+  let selectedInstrument = null;
+  let selectedCase = null;
+  let currentStep = 1;
+
+  // Load inventory from Google Sheet CSV
+  async function loadInventory() {
+    // Demo data for local development — replace with real fetch once deployed
+    inventory = [
+      {instrument:"Trumpet", case:"1", serial:"13779965", brand:"Eastman", finish:"Silver", status:"Available", notes:"good"},
+      {instrument:"Trumpet", case:"2", serial:"87720", brand:"Bach Strat", finish:"Gold", status:"Available", notes:"good"},
+      {instrument:"Trumpet", case:"3a", serial:"5732230", brand:"King", finish:"Silver", status:"Available", notes:"good"},
+      {instrument:"Trumpet", case:"4", serial:"502888", brand:"Olds", finish:"Gold", status:"Available", notes:"good"},
+      {instrument:"Trumpet", case:"5", serial:"GL721897", brand:"Conn", finish:"Silver", status:"Available", notes:"good"},
+      {instrument:"Trumpet", case:"6", serial:"856543", brand:"Bach", finish:"Gold", status:"Available", notes:"good"},
+      {instrument:"Trumpet", case:"7", serial:"119916", brand:"Resno", finish:"Silver", status:"Available", notes:"good"},
+      {instrument:"Trumpet", case:"8", serial:"91", brand:"Holton", finish:"Silver", status:"Available", notes:"missing valve cap"},
+      {instrument:"Trumpet", case:"9", serial:"578811", brand:"Allegro", finish:"Silver", status:"Available", notes:"good"},
+      {instrument:"Trumpet", case:"10", serial:"FG23511", brand:"Eastor", finish:"Gold", status:"Available", notes:"missing valve cap"},
+      {instrument:"Trombone", case:"1", serial:"390764", brand:"Yamaha", finish:"Brass", status:"Available", notes:"good"},
+      {instrument:"Trombone", case:"2", serial:"", brand:"", finish:"Brass", status:"Rented", notes:"rented"},
+      {instrument:"Trombone", case:"3", serial:"403075", brand:"Eastman", finish:"Brass", status:"Available", notes:"good"},
+      {instrument:"Trombone", case:"4", serial:"227318", brand:"Bach", finish:"Brass", status:"Available", notes:"good"},
+      {instrument:"Trombone", case:"5", serial:"523054", brand:"Holton", finish:"Brass", status:"Rented", notes:"rented"},
+      {instrument:"French Horn", case:"1", serial:"EFH683", brand:"Eastman", finish:"Gold", status:"Available", notes:"good"},
+      {instrument:"French Horn", case:"2", serial:"EFH682", brand:"Eastman", finish:"Gold", status:"Available", notes:"good"},
+      {instrument:"French Horn", case:"3", serial:"H179", brand:"Holton", finish:"Silver", status:"Available", notes:"good"},
+      {instrument:"Sousaphone", case:"1", serial:"103677", brand:"Yamaha", finish:"Silver", status:"Available", notes:"good"},
+      {instrument:"Sousaphone", case:"2", serial:"10358104", brand:"Eastman", finish:"Silver", status:"Available", notes:"good"},
+      {instrument:"Tuba", case:"1", serial:"", brand:"Yamaha", finish:"Gold", status:"Available", notes:"good"},
+      {instrument:"Tuba", case:"2", serial:"248718", brand:"Meinl-Weston", finish:"Gold", status:"Available", notes:"good"},
+      {instrument:"Concert Euphonium", case:"1", serial:"302510", brand:"Yamaha", finish:"Silver", status:"Available", notes:"good"},
+      {instrument:"Concert Euphonium", case:"2", serial:"7184", brand:"Yamaha", finish:"Silver", status:"Available", notes:"good"},
+      {instrument:"Marching Baritone", case:"1", serial:"600776", brand:"Yamaha", finish:"Silver", status:"Available", notes:"good"},
+      {instrument:"Marching Baritone", case:"2", serial:"600596", brand:"Yamaha", finish:"Silver", status:"Available", notes:"good"},
+    ];
+
+    buildInstrumentGrid();
+  }
+
+  function buildInstrumentGrid() {
+    const types = [...new Set(inventory.map(i => i.instrument))];
+    const grid = document.getElementById("instrument-grid");
+    grid.innerHTML = "";
+    types.forEach(type => {
+      const available = inventory.filter(i => i.instrument === type && i.status === "Available").length;
+      const total = inventory.filter(i => i.instrument === type).length;
+      const btn = document.createElement("button");
+      btn.className = "inst-btn";
+      btn.innerHTML = `
+        <span class="inst-icon">${INSTRUMENT_ICONS[type] || "🎵"}</span>
+        <div class="inst-name">${type}</div>
+        <div class="inst-count">${available} of ${total} available</div>
+      `;
+      if (available === 0) {
+        btn.disabled = true;
+        btn.style.opacity = "0.4";
+        btn.style.cursor = "not-allowed";
+      } else {
+        btn.onclick = () => selectInstrument(type, btn);
+      }
+      grid.appendChild(btn);
+    });
+  }
+
+  function selectInstrument(type, btn) {
+    document.querySelectorAll(".inst-btn").forEach(b => b.classList.remove("selected"));
+    btn.classList.add("selected");
+    selectedInstrument = type;
+    setTimeout(() => goStep(2), 200);
+  }
+
+  function populateCaseDropdown() {
+    const sel = document.getElementById("case-select");
+    sel.innerHTML = '<option value="">— Select a case number —</option>';
+    const cases = inventory.filter(i => i.instrument === selectedInstrument && i.status === "Available");
+    cases.forEach(c => {
+      const opt = document.createElement("option");
+      opt.value = c.case;
+      opt.textContent = `Case #${c.case}`;
+      sel.appendChild(opt);
+    });
+  }
+
+  document.getElementById("case-select").addEventListener("change", function() {
+    const val = this.value;
+    const detail = document.getElementById("instrument-detail");
+    const btn = document.getElementById("btn-step2");
+    if (!val) { detail.style.display = "none"; btn.disabled = true; return; }
+    const item = inventory.find(i => i.instrument === selectedInstrument && i.case === val);
+    selectedCase = item;
+    document.getElementById("ic-icon").textContent = INSTRUMENT_ICONS[selectedInstrument] || "🎵";
+    document.getElementById("ic-name").textContent = `${selectedInstrument} — Case #${val}`;
+    document.getElementById("ic-detail").textContent =
+      [item.brand, item.finish, item.serial ? `Serial: ${item.serial}` : "", item.notes]
+        .filter(Boolean).join(" · ");
+    detail.style.display = "flex";
+    btn.disabled = false;
+  });
+
+  function validateStep3() {
+    const fields = ["first-name","last-name","student-email","parent-email","grade"];
+    return fields.every(id => document.getElementById(id).value.trim() !== "");
+  }
+
+  ["first-name","last-name","student-email","parent-email","grade"].forEach(id => {
+    document.getElementById(id).addEventListener("input", () => {
+      document.getElementById("btn-step3").disabled = !validateStep3();
+    });
+  });
+  document.getElementById("btn-step3").disabled = true;
+
+  function buildReview() {
+    document.getElementById("review-icon").textContent = INSTRUMENT_ICONS[selectedInstrument] || "🎵";
+    document.getElementById("review-inst-name").textContent = `${selectedInstrument} — Case #${selectedCase.case}`;
+    document.getElementById("review-inst-detail").textContent =
+      [selectedCase.brand, selectedCase.finish, selectedCase.serial ? `Serial: ${selectedCase.serial}` : ""].filter(Boolean).join(" · ");
+
+    const fn = document.getElementById("first-name").value;
+    const ln = document.getElementById("last-name").value;
+    const se = document.getElementById("student-email").value;
+    const pe = document.getElementById("parent-email").value;
+    const gr = document.getElementById("grade").value;
+
+    const review = document.getElementById("review-student");
+    review.innerHTML = [
+      ["Student", `${fn} ${ln}`],
+      ["Grade", gr],
+      ["Student Email", se],
+      ["Parent Email", pe],
+    ].map(([k,v]) => `<div class="row"><span>${k}</span><span>${v}</span></div>`).join("");
+  }
+
+  function goStep(n) {
+    document.querySelectorAll(".step").forEach(s => s.classList.remove("active"));
+    document.querySelectorAll(".step-dot").forEach((d,i) => {
+      d.classList.remove("active","done");
+      if (i+1 < n) d.classList.add("done");
+      else if (i+1 === n) d.classList.add("active");
+    });
+    if (n === 2) populateCaseDropdown();
+    if (n === 4) buildReview();
+    document.getElementById(n === 5 ? "step-success" : `step-${n}`).classList.add("active");
+    currentStep = n;
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+
+  async function submitForm() {
+    const btn = document.getElementById("btn-submit");
+    btn.innerHTML = '<span class="spinner"></span>Submitting…';
+    btn.disabled = true;
+
+    const payload = {
+      action: "checkout",
+      instrument: selectedInstrument,
+      caseNumber: selectedCase.case,
+      serial: selectedCase.serial,
+      brand: selectedCase.brand,
+      firstName: document.getElementById("first-name").value.trim(),
+      lastName: document.getElementById("last-name").value.trim(),
+      studentEmail: document.getElementById("student-email").value.trim(),
+      parentEmail: document.getElementById("parent-email").value.trim(),
+      grade: document.getElementById("grade").value,
+      timestamp: new Date().toISOString(),
+    };
+
+    try {
+      if (APPS_SCRIPT_URL === "YOUR_APPS_SCRIPT_URL_HERE") {
+        // Demo mode
+        await new Promise(r => setTimeout(r, 1200));
+        showSuccess(payload);
+      } else {
+        await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        showSuccess(payload);
+      }
+    } catch(e) {
+      btn.innerHTML = "Submit Checkout ✓";
+      btn.disabled = false;
+      alert("Something went wrong. Please try again or see your director.");
+    }
+  }
+
+  function showSuccess(p) {
+    const detail = document.getElementById("success-detail");
+    detail.innerHTML = [
+      ["Instrument", `${p.instrument} #${p.caseNumber}`],
+      ["Student", `${p.firstName} ${p.lastName}`],
+      ["Parent notified", p.parentEmail],
+    ].map(([k,v]) => `<div class="row"><span>${k}</span><span>${v}</span></div>`).join("");
+    goStep(5);
+  }
+
+  function resetForm() {
+    selectedInstrument = null;
+    selectedCase = null;
+    ["first-name","last-name","student-email","parent-email"].forEach(id => document.getElementById(id).value = "");
+    document.getElementById("grade").value = "";
+    document.getElementById("case-select").value = "";
+    document.getElementById("instrument-detail").style.display = "none";
+    document.getElementById("btn-step2").disabled = true;
+    document.getElementById("btn-step3").disabled = true;
+    document.querySelectorAll(".inst-btn").forEach(b => b.classList.remove("selected"));
+    goStep(1);
+  }
+
+  loadInventory();
+</script>
+</body>
+</html>

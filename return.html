@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LCHS Band — Return Instrument</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --navy: #0D1B2A; --gold: #C9A84C; --gold-lt: #F0D98A;
+      --cream: #F7F3EC; --slate: #4A5568; --mist: #EDF2F7;
+      --green: #2D6A4F; --radius: 10px;
+    }
+    body { font-family: 'Inter', sans-serif; background: var(--cream); color: var(--navy); min-height: 100vh; display: flex; flex-direction: column; }
+    header { background: var(--navy); padding: 18px 24px; display: flex; align-items: center; gap: 14px; }
+    .logo-mark { width: 44px; height: 44px; background: var(--gold); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .logo-mark svg { width: 24px; height: 24px; }
+    .header-text h1 { font-family: 'Barlow Condensed', sans-serif; font-size: 1.35rem; font-weight: 700; color: #fff; letter-spacing: 0.03em; line-height: 1.1; }
+    .header-text p { font-size: 0.75rem; color: var(--gold-lt); letter-spacing: 0.06em; text-transform: uppercase; margin-top: 2px; }
+    nav { background: #162336; display: flex; border-bottom: 2px solid var(--gold); }
+    nav a { color: #aab4c2; text-decoration: none; padding: 10px 20px; font-size: 0.8rem; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; transition: color 0.15s, background 0.15s; }
+    nav a:hover, nav a.active { color: var(--gold); background: rgba(201,168,76,0.08); }
+    nav a.active { border-bottom: 2px solid var(--gold); margin-bottom: -2px; }
+    main { flex: 1; padding: 28px 16px 48px; max-width: 560px; margin: 0 auto; width: 100%; }
+    .page-title { font-family: 'Barlow Condensed', sans-serif; font-size: 1.7rem; font-weight: 700; color: var(--navy); letter-spacing: 0.02em; margin-bottom: 4px; }
+    .page-subtitle { font-size: 0.85rem; color: var(--slate); margin-bottom: 24px; }
+    .card { background: #fff; border-radius: var(--radius); box-shadow: 0 1px 4px rgba(0,0,0,0.07), 0 4px 16px rgba(0,0,0,0.05); padding: 24px; margin-bottom: 16px; }
+    .step { display: none; }
+    .step.active { display: block; }
+    .step-label { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); margin-bottom: 6px; }
+    .step-heading { font-family: 'Barlow Condensed', sans-serif; font-size: 1.25rem; font-weight: 700; margin-bottom: 18px; color: var(--navy); }
+    .field { margin-bottom: 16px; }
+    label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--slate); margin-bottom: 5px; letter-spacing: 0.03em; }
+    label .req { color: var(--gold); margin-left: 2px; }
+    select, input[type="text"], input[type="email"] { width: 100%; padding: 11px 14px; border: 1.5px solid #d1d9e0; border-radius: 7px; font-size: 0.95rem; font-family: 'Inter', sans-serif; color: var(--navy); background: #fff; transition: border-color 0.15s; appearance: none; -webkit-appearance: none; }
+    select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%234A5568' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
+    select:focus, input:focus { outline: none; border-color: var(--navy); box-shadow: 0 0 0 3px rgba(13,27,42,0.08); }
+    .instrument-confirm { background: var(--mist); border-radius: 8px; padding: 14px 16px; margin-bottom: 20px; display: flex; align-items: center; gap: 14px; }
+    .instrument-confirm .ic-icon { font-size: 2rem; }
+    .instrument-confirm .ic-name { font-weight: 700; font-size: 1rem; color: var(--navy); }
+    .instrument-confirm .ic-detail { font-size: 0.78rem; color: var(--slate); margin-top: 2px; }
+    .btn { width: 100%; padding: 13px 20px; border-radius: 8px; font-size: 0.95rem; font-weight: 600; font-family: 'Inter', sans-serif; cursor: pointer; transition: opacity 0.15s, transform 0.1s; border: none; letter-spacing: 0.02em; }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--navy); color: #fff; }
+    .btn-primary:hover { opacity: 0.88; }
+    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-ghost { background: transparent; color: var(--slate); border: 1.5px solid #d1d9e0; margin-bottom: 10px; }
+    .btn-ghost:hover { background: var(--mist); }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-green:hover { opacity: 0.88; }
+    .condition-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+    .cond-btn { border: 2px solid #d1d9e0; border-radius: 8px; padding: 10px; background: #fff; cursor: pointer; text-align: center; font-family: 'Inter', sans-serif; transition: border-color 0.15s, background 0.15s; }
+    .cond-btn:hover { border-color: var(--navy); }
+    .cond-btn.selected { border-color: var(--navy); background: var(--mist); }
+    .cond-btn .cond-icon { font-size: 1.2rem; display: block; margin-bottom: 3px; }
+    .cond-btn .cond-label { font-size: 0.78rem; font-weight: 600; }
+    .success-wrap { text-align: center; padding: 12px 0; }
+    .success-icon { width: 64px; height: 64px; background: #D1FAE5; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; font-size: 2rem; }
+    .success-wrap h2 { font-family: 'Barlow Condensed', sans-serif; font-size: 1.5rem; font-weight: 700; margin-bottom: 8px; }
+    .success-wrap p { font-size: 0.85rem; color: var(--slate); line-height: 1.6; }
+    .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; margin-right: 8px; vertical-align: middle; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    footer { text-align: center; padding: 16px; font-size: 0.72rem; color: #9aa5b1; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo-mark">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#0D1B2A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+    </svg>
+  </div>
+  <div class="header-text">
+    <h1>LCHS Band</h1>
+    <p>Instrument Return</p>
+  </div>
+</header>
+
+<nav>
+  <a href="index.html">Check Out</a>
+  <a href="return.html" class="active">Return</a>
+  <a href="dashboard.html">Director</a>
+</nav>
+
+<main>
+  <p class="page-title">Return an Instrument</p>
+  <p class="page-subtitle">Takes less than a minute.</p>
+
+  <!-- STEP 1: Find the instrument -->
+  <div class="card step active" id="step-1">
+    <div class="step-label">Step 1 of 2</div>
+    <div class="step-heading">Which instrument are you returning?</div>
+    <div class="field">
+      <label>Instrument Type <span class="req">*</span></label>
+      <select id="return-instrument" onchange="populateReturnCases()">
+        <option value="">— Select instrument —</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Case Number <span class="req">*</span></label>
+      <select id="return-case" disabled onchange="showReturnDetail()">
+        <option value="">— Select case number —</option>
+      </select>
+    </div>
+    <div id="return-detail" style="display:none" class="instrument-confirm">
+      <span class="ic-icon" id="r-icon"></span>
+      <div>
+        <div class="ic-name" id="r-name"></div>
+        <div class="ic-detail" id="r-detail"></div>
+      </div>
+    </div>
+    <button class="btn btn-primary" id="btn-step1" disabled onclick="goStep(2)">Continue →</button>
+  </div>
+
+  <!-- STEP 2: Condition -->
+  <div class="card step" id="step-2">
+    <div class="step-label">Step 2 of 2</div>
+    <div class="step-heading">How is the instrument?</div>
+    <div class="condition-grid">
+      <button class="cond-btn" onclick="selectCondition('Good', this)">
+        <span class="cond-icon">✅</span><div class="cond-label">Good condition</div>
+      </button>
+      <button class="cond-btn" onclick="selectCondition('Minor wear', this)">
+        <span class="cond-icon">🔧</span><div class="cond-label">Minor wear</div>
+      </button>
+      <button class="cond-btn" onclick="selectCondition('Needs repair', this)">
+        <span class="cond-icon">⚠️</span><div class="cond-label">Needs repair</div>
+      </button>
+      <button class="cond-btn" onclick="selectCondition('Damaged', this)">
+        <span class="cond-icon">❌</span><div class="cond-label">Damaged</div>
+      </button>
+    </div>
+    <div class="field" id="notes-field" style="display:none">
+      <label>Describe the issue</label>
+      <input type="text" id="return-notes" placeholder="e.g. missing valve cap, stuck slide…" />
+    </div>
+    <button class="btn btn-ghost" onclick="goStep(1)">← Back</button>
+    <button class="btn btn-green" id="btn-return" disabled onclick="submitReturn()">Confirm Return ✓</button>
+  </div>
+
+  <!-- SUCCESS -->
+  <div class="card step" id="step-success">
+    <div class="success-wrap">
+      <div class="success-icon">✓</div>
+      <h2>Instrument returned!</h2>
+      <p>Thanks for returning it. Your director has been notified.</p>
+      <button class="btn btn-primary" style="margin-top:20px" onclick="resetReturn()">Return another</button>
+    </div>
+  </div>
+</main>
+
+<footer>LCHS Band Program · Instrument Rental System</footer>
+
+<script>
+  const APPS_SCRIPT_URL = "YOUR_APPS_SCRIPT_URL_HERE";
+
+  const ICONS = {
+    "Cornet":"🎺","Trumpet":"🎺","Mellophone (F)":"🎺","Mellophone (Bb)":"🎺",
+    "French Horn":"🎷","Trombone":"🎵","Bass Trombone":"🎵",
+    "Marching Baritone":"🎵","Concert Euphonium":"🎵",
+    "Sousaphone":"🎶","Tuba":"🎶","Bell-Front Tuba":"🎶"
+  };
+
+  // Same demo inventory — in production this fetches from Google Sheet
+  const inventory = [
+    {instrument:"Trumpet",case:"1",serial:"13779965",brand:"Eastman",status:"Rented",checkedOutTo:"Demo Student"},
+    {instrument:"Trumpet",case:"2",serial:"87720",brand:"Bach Strat",status:"Rented",checkedOutTo:"Demo Student"},
+    {instrument:"Trombone",case:"2",serial:"",brand:"",status:"Rented",checkedOutTo:"Demo Student"},
+    {instrument:"Trombone",case:"5",serial:"523054",brand:"Holton",status:"Rented",checkedOutTo:"Demo Student"},
+    {instrument:"French Horn",case:"1",serial:"EFH683",brand:"Eastman",status:"Rented",checkedOutTo:"Demo Student"},
+  ];
+
+  let selectedCondition = null;
+  let returnItem = null;
+
+  // Populate instrument dropdown with only rented instruments
+  const types = [...new Set(inventory.filter(i=>i.status==="Rented").map(i=>i.instrument))];
+  const instSel = document.getElementById("return-instrument");
+  types.forEach(t => { const o = document.createElement("option"); o.value = t; o.textContent = t; instSel.appendChild(o); });
+
+  function populateReturnCases() {
+    const type = document.getElementById("return-instrument").value;
+    const sel = document.getElementById("return-case");
+    sel.innerHTML = '<option value="">— Select case number —</option>';
+    document.getElementById("return-detail").style.display = "none";
+    document.getElementById("btn-step1").disabled = true;
+    if (!type) { sel.disabled = true; return; }
+    const cases = inventory.filter(i => i.instrument === type && i.status === "Rented");
+    cases.forEach(c => { const o = document.createElement("option"); o.value = c.case; o.textContent = `Case #${c.case}${c.checkedOutTo ? " — " + c.checkedOutTo : ""}`; sel.appendChild(o); });
+    sel.disabled = false;
+  }
+
+  function showReturnDetail() {
+    const type = document.getElementById("return-instrument").value;
+    const caseNum = document.getElementById("return-case").value;
+    const detail = document.getElementById("return-detail");
+    const btn = document.getElementById("btn-step1");
+    if (!caseNum) { detail.style.display = "none"; btn.disabled = true; return; }
+    returnItem = inventory.find(i => i.instrument === type && i.case === caseNum);
+    document.getElementById("r-icon").textContent = ICONS[type] || "🎵";
+    document.getElementById("r-name").textContent = `${type} — Case #${caseNum}`;
+    document.getElementById("r-detail").textContent = [returnItem.brand, returnItem.serial ? `Serial: ${returnItem.serial}` : ""].filter(Boolean).join(" · ") || "No serial on file";
+    detail.style.display = "flex";
+    btn.disabled = false;
+  }
+
+  function selectCondition(val, btn) {
+    document.querySelectorAll(".cond-btn").forEach(b => b.classList.remove("selected"));
+    btn.classList.add("selected");
+    selectedCondition = val;
+    const needsNotes = val === "Needs repair" || val === "Damaged";
+    document.getElementById("notes-field").style.display = needsNotes ? "block" : "none";
+    document.getElementById("btn-return").disabled = false;
+  }
+
+  function goStep(n) {
+    document.querySelectorAll(".step").forEach(s => s.classList.remove("active"));
+    document.getElementById(n === 3 ? "step-success" : `step-${n}`).classList.add("active");
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+
+  async function submitReturn() {
+    const btn = document.getElementById("btn-return");
+    btn.innerHTML = '<span class="spinner"></span>Submitting…';
+    btn.disabled = true;
+    const payload = {
+      action: "return",
+      instrument: returnItem.instrument,
+      caseNumber: returnItem.case,
+      condition: selectedCondition,
+      notes: document.getElementById("return-notes").value,
+      timestamp: new Date().toISOString(),
+    };
+    try {
+      if (APPS_SCRIPT_URL !== "YOUR_APPS_SCRIPT_URL_HERE") {
+        await fetch(APPS_SCRIPT_URL, { method:"POST", mode:"no-cors", headers:{"Content-Type":"application/json"}, body: JSON.stringify(payload) });
+      } else {
+        await new Promise(r => setTimeout(r, 900));
+      }
+      goStep(3);
+    } catch(e) {
+      btn.innerHTML = "Confirm Return ✓";
+      btn.disabled = false;
+      alert("Something went wrong. Please try again.");
+    }
+  }
+
+  function resetReturn() {
+    returnItem = null; selectedCondition = null;
+    document.getElementById("return-instrument").value = "";
+    document.getElementById("return-case").value = "";
+    document.getElementById("return-case").disabled = true;
+    document.getElementById("return-detail").style.display = "none";
+    document.getElementById("return-notes").value = "";
+    document.getElementById("notes-field").style.display = "none";
+    document.querySelectorAll(".cond-btn").forEach(b => b.classList.remove("selected"));
+    goStep(1);
+  }
+</script>
+</body>
+</html>
